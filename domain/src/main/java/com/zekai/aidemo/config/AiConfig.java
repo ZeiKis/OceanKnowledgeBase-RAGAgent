@@ -21,7 +21,7 @@ public class AiConfig {
 
     //定义一个 用来实现代理的公共接口 代理模式
     public interface Assistant{
-        // 代理普通的聊天方法1
+        // 代理普通的聊天方法
         @SystemMessage("""
         您是“海洋生物知识库”的智能助手，专门为用户解答关于海洋生物的问题。
         
@@ -60,41 +60,6 @@ public class AiConfig {
         TokenStream stream(@MemoryId int memoryId,@UserMessage String message,@V("current_date") String currentDate);
     }
 
-//    // 定义Spring Bean来创建助手实例
-//    @Bean  // 标记为Spring管理的Bean
-//    public Assistant getAssistant(
-//            // 注入标准聊天语言模型（用于普通响应）
-//            ChatLanguageModel chatLanguageModel,
-//            // 注入流式聊天语言模型（用于流式响应）
-//            StreamingChatLanguageModel streamingChatLanguageModel,
-//            // 注入toolsService
-//            ToolsService toolsService
-//    ){
-//
-//        // 创建聊天记忆，保留最近10条消息的对话上下文
-//        ChatMemory chatMemory = MessageWindowChatMemory.withMaxMessages(10);
-//
-//        // 使用AI服务构建助手实现
-//        Assistant assistant = AiServices.builder(Assistant.class)
-//                // 设置标准聊天模型（用于chat()方法）
-//                .chatLanguageModel(chatLanguageModel)
-//                // 设置流式聊天模型（用于stream()方法）
-//                .streamingChatLanguageModel(streamingChatLanguageModel)
-//                // 配置聊天记忆保持对话上下文
-////                .chatMemory(chatMemory)
-//                .chatMemoryProvider(memoryId -> MessageWindowChatMemory.builder()
-//                        .maxMessages(10)
-//                        .id(memoryId)
-//                        .build())
-//                // 注册工具
-//                .tools(toolsService)
-//                // 完成构建
-//                .build();
-//
-//        // 返回配置好的助手实例
-//        return assistant;
-//    }
-
     // 定义Spring Bean来创建助手实例 实现代理对象的创建
     @Bean //这个方法创建完对象以后 将这个对象注入到Spring容器中
     public Assistant assistant(
@@ -102,8 +67,6 @@ public class AiConfig {
             StreamingChatLanguageModel streamingChatLanguageModel, //注入流式响应的模型
             ToolsService toolsService //让Spring容器 注入toolsService过来
     ){
-        //创建chatMemory对象 记录聊天上下文的
-//        MessageWindowChatMemory chatMemory = MessageWindowChatMemory.withMaxMessages(10);
         // 创建基于数据库的聊天记忆提供者
         ChatMemoryProvider chatMemoryProvider = new DatabaseChatMemoryProvider(chatHistoryService, 20);
 
@@ -112,7 +75,6 @@ public class AiConfig {
                 //创建的代理的对象的方法中运行时候需要的 组件在这里设置
                 .chatLanguageModel(chatLanguageModel)
                 .streamingChatLanguageModel(streamingChatLanguageModel)
-//                .chatMemory(chatMemory)// 用来实现记录聊天记忆的对象
                 .chatMemoryProvider(chatMemoryProvider)
                 //要实现function call还需要注册到这里
                 .tools(toolsService)
