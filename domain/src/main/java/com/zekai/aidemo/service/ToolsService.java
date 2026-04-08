@@ -1,6 +1,7 @@
 package com.zekai.aidemo.service;
 
 import com.zekai.aidemo.entity.DocumentVector;
+import com.zekai.aidemo.service.VectorEmbeddingService;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,10 +44,34 @@ public class ToolsService {
 
     //@Tool这个注解 就是用来设置触发 让ai调用我们这个业务方法的关键词
     @Tool("根据海洋生物的名称查询详细信息")
-    public String searchMessage(@P("洋生物的名称，例如：小丑鱼、蓝鲸、海豚")String name){
-        System.out.println("AI捕获到的关键词"+name);
-        //TODO 去写查询本地知识库的业务代码
-        System.out.println(name+"在本地尚无数据，由ai库提供");
-        return name+"在本地尚无数据，由ai库提供";
+    public String searchMessage(@P("海洋生物的名称，例如：小丑鱼、蓝鲸、海豚") String name) {
+        System.out.println("AI捕获到的关键词: " + name);
+        
+        try {
+            // 1. 调用向量搜索服务，查找最相关的3个片段
+            // topK 设为 3，表示返回相似度最高的3个文本块
+            java.util.List<DocumentVector> results = vectorEmbeddingService.searchSimilar(name, 3);
+
+            if (results == null || results.isEmpty()) {
+                return "在本地知识库中未找到关于 [" + name + "] 的相关信息。";
+            }
+
+            // 2. 将搜索结果拼接成字符串返回给 AI
+            StringBuilder sb = new StringBuilder();
+            sb.append("根据本地知识库检索到以下关于 [").append(name).append("] 的信息：\n\n");
+            
+            for (int i = 0; i < results.size(); i++) {
+                DocumentVector vector = results.get(i);
+                sb.append("【相关片段 ").append(i + 1).append("】（来源：").append(vector.getFileName()).append("）\n");
+                sb.append(vector.getContent()).append("\n\n");
+            }
+
+            System.out.println("成功从本地知识库检索到 " + results.size() + "条相关信息");
+            return sb.toString();
+
+        } catch (Exception e) {
+            System.err.println("检索本地知识库失败: " + e.getMessage());
+            return "检索本地知识库时发生错误，请稍后重试。";
+        }
     }
 }
