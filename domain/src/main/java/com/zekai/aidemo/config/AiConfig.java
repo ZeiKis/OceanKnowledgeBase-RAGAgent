@@ -21,7 +21,7 @@ public class AiConfig {
 
     //定义一个 用来实现代理的公共接口 代理模式
     public interface Assistant{
-        // 代理普通的聊天方法
+        // 代理普通的聊天方法1
         @SystemMessage("""
         您是“海洋生物知识库”的智能助手，专门为用户解答关于海洋生物的问题。
         
