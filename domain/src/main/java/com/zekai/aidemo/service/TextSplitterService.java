@@ -26,8 +26,16 @@ public class TextSplitterService {
 
         int start = 0;
         int chunkCount = 0;
+        int lastStart = -1; // 记录上一次的start位置，检测死循环
 
         while (start < text.length() && chunkCount < maxChunks) {
+            // 检测死循环：如果start没有前进，强制退出
+            if (start == lastStart) {
+                System.err.println("警告：检测到死循环，强制退出。当前位置: " + start);
+                break;
+            }
+            lastStart = start;
+
             int end = Math.min(start + CHUNK_SIZE, text.length());
 
             // 尽量在句子边界切割
@@ -46,13 +54,15 @@ public class TextSplitterService {
 
             // 下一个块的起始位置
             start = end - CHUNK_OVERLAP;
-            if (start <= 0 || start >= text.length()) {
-                break;
+            
+            // 确保start向前移动
+            if (start <= lastStart) {
+                start = end; // 如果没有重叠空间，直接跳到end
             }
-
-            // 防止无限循环
-            if (start >= end) {
-                start = end;
+            
+            // 如果已经到达或超过文本末尾，退出
+            if (start >= text.length()) {
+                break;
             }
         }
 

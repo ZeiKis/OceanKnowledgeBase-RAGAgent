@@ -32,10 +32,10 @@
           <el-tag type="success" effect="plain"
             >已登录: {{ displayAccount }}</el-tag
           >
-          <el-button size="mini" @click="handleLogout">登出</el-button>
+          <el-button size="small" @click="handleLogout">登出</el-button>
         </template>
         <template v-else>
-          <el-button type="primary" size="mini" @click="goLogin"
+          <el-button type="primary" size="small" @click="goLogin"
             >登录</el-button
           >
         </template>
