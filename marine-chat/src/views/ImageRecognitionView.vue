@@ -119,7 +119,7 @@
                     "></div>
                 </el-descriptions-item>
                 <el-descriptions-item label="兜底提示">
-                  {{ vision.result.fallbackMessage || "已命中知识库内容" }}
+                  {{ vision.result.fallbackMessage || "-" }}
                 </el-descriptions-item>
               </el-descriptions>
             </div>

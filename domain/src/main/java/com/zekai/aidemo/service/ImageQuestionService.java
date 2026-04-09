@@ -35,6 +35,7 @@ public class ImageQuestionService {
             String llmSummary = generateKnowledgeSummaryWithLlm(recognition);
             if (llmSummary != null && !llmSummary.isBlank()) {
                 knowledgeSummary = llmSummary;
+                fallbackMessage = buildFallbackMessageBySummary(knowledgeSummary);
             } else {
                 String displayName = getDisplayName(recognition);
                 knowledgeSummary = "识别到 " + displayName + "，但知识整合服务暂时不可用。";
@@ -97,5 +98,23 @@ public class ImageQuestionService {
             System.err.println("LLM工具整合失败: " + e.getMessage());
             return "";
         }
+    }
+
+    private String buildFallbackMessageBySummary(String summary) {
+        if (summary == null || summary.isBlank()) {
+            return "知识摘要生成失败，请稍后重试。";
+        }
+
+        String normalized = summary.toLowerCase();
+        if (normalized.contains("暂无")
+                || normalized.contains("未找到")
+                || normalized.contains("没有")
+                || normalized.contains("未能")
+                || normalized.contains("不包含")
+                || normalized.contains("无相关")) {
+            return "知识库暂未命中该物种的详细资料，建议补充别名或稍后重试。";
+        }
+
+        return "已命中知识库内容";
     }
 }
