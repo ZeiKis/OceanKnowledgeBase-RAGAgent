@@ -56,6 +56,10 @@
         <span class="nav-emoji">🗂️</span>
         <span>知识库管理</span>
       </router-link>
+      <router-link to="/image-qa" class="nav-link">
+        <span class="nav-emoji">🖼️</span>
+        <span>图片识别</span>
+      </router-link>
       <router-link to="/categories" class="nav-link">
         <span class="nav-emoji">🏷️</span>
         <span>分类管理</span>

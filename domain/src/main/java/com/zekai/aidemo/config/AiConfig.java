@@ -125,6 +125,20 @@ public class AiConfig {
         TokenStream stream(@MemoryId int memoryId,@UserMessage String userMessage, @V("current_date") String currentDate);
     }
 
+    public interface KnowledgeToolAssistant {
+        @SystemMessage("""
+        你是海洋生物知识整合助手。
+        你的任务是根据识别到的物种，调用工具检索知识库并生成精炼、结构化的中文说明。
+        要求：
+        1. 必须优先调用工具查询，不要凭空编造
+        2. 仅输出与该物种直接相关的信息
+        3. 输出结构：基础信息、分布、食性/行为、补充特点
+        4. 若工具返回无结果，要明确说明“知识库暂无该物种详细信息”
+        5. 语言简洁，控制在 6-10 行内
+        """)
+        String compose(@UserMessage String prompt);
+    }
+
     /**
      * 创建AssistantUnique实例的方法
      * @param chatLanguageModel 同步聊天模型（注入的依赖）
@@ -149,5 +163,14 @@ public class AiConfig {
                 .build();
 
         return assistantUnique;
+    }
+
+    @Bean
+    public KnowledgeToolAssistant knowledgeToolAssistant(ChatLanguageModel chatLanguageModel,
+                                                         ToolsService toolsService) {
+        return AiServices.builder(KnowledgeToolAssistant.class)
+                .chatLanguageModel(chatLanguageModel)
+                .tools(toolsService)
+                .build();
     }
 }
