@@ -158,21 +158,6 @@
                   <el-button
                     size="small"
                     link
-                    type="primary"
-                    :disabled="!getDocUrl(doc)"
-                    @click="downloadDoc(doc)">
-                    ⬇️ 下载
-                  </el-button>
-                  <el-button
-                    size="small"
-                    link
-                    type="success"
-                    @click="editDoc(doc)">
-                    ✏️ 编辑
-                  </el-button>
-                  <el-button
-                    size="small"
-                    link
                     type="danger"
                     @click="removeDoc(doc.id)">
                     🗑️ 删除
@@ -233,10 +218,6 @@
 
   function getDocSize(doc) {
     return doc?.fileSize ?? doc?.size ?? 0;
-  }
-
-  function getDocUrl(doc) {
-    return doc?.filePath || doc?.url || doc?.downloadUrl || "";
   }
 
   function formatStatus(status) {
@@ -340,19 +321,6 @@
     } finally {
       loading.value = false;
     }
-  };
-
-  const downloadDoc = (doc) => {
-    const url = getDocUrl(doc);
-    if (url) {
-      window.open(url, "_blank");
-      return;
-    }
-    ElMessage.info("无可下载链接");
-  };
-
-  const editDoc = () => {
-    ElMessage.info("编辑功能待实现");
   };
 
   const removeDoc = async (id) => {

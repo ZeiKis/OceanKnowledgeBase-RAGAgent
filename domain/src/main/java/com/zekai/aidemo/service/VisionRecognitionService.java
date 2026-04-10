@@ -80,6 +80,8 @@ public class VisionRecognitionService {
 
         String requestBody = root.toString();
 
+
+        //  https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(normalizeBaseUrl(baseUrl) + "/chat/completions"))
                 .header("Content-Type", "application/json")
