@@ -5,6 +5,9 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * 物种
+ */
 @Data
 @TableName("marine_species")
 public class Species {

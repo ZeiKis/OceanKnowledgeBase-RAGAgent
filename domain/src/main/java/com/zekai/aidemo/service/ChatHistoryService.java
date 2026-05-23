@@ -53,6 +53,36 @@ public class ChatHistoryService extends ServiceImpl<ChatHistoryMapper, ChatHisto
     }
     
     /**
+     * 获取用户的所有消息（正序）
+     */
+    public List<ChatHistory> getAllMessages(Integer userId) {
+        LambdaQueryWrapper<ChatHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ChatHistory::getUserId, userId)
+               .orderByAsc(ChatHistory::getCreatedAt);
+        return list(wrapper);
+    }
+
+    /**
+     * 获取用户的消息总数
+     */
+    public long getMessageCount(Integer userId) {
+        LambdaQueryWrapper<ChatHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ChatHistory::getUserId, userId);
+        return count(wrapper);
+    }
+
+    /**
+     * 删除指定 ID 及之前的消息（用于摘要后清理旧消息）
+     */
+    @Transactional
+    public void deleteMessagesUpToId(Integer userId, Long maxId) {
+        LambdaQueryWrapper<ChatHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ChatHistory::getUserId, userId)
+               .le(ChatHistory::getId, maxId);
+        remove(wrapper);
+    }
+
+    /**
      * 获取用户的最近对话记录（用于上下文）
      */
     public List<ChatHistory> getRecentMessages(Integer userId, int limit) {

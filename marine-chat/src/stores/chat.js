@@ -226,7 +226,7 @@ export const useChatStore = defineStore("chat", () => {
     merge = false,
     sessionId: sessionIdParam = null,
   } = {}) => {
-    const resolvedUserId = ensureUserId(uid);
+    const resolvedUserId = ensureUserId(uid);// 确保用户 ID
     const server = await loadHistoryFromServer(
       resolvedUserId,
       limit,

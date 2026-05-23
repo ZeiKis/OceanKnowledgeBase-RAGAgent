@@ -19,7 +19,8 @@ public class Category {
     private Long parentId;
     
     private String description;
-    
+
+    // 排序
     private Integer sortOrder;
     
     private Integer status;

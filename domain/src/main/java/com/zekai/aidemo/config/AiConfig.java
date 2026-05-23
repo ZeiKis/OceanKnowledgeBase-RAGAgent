@@ -2,6 +2,7 @@ package com.zekai.aidemo.config;
 
 import com.zekai.aidemo.memory.DatabaseChatMemoryProvider;
 import com.zekai.aidemo.service.ChatHistoryService;
+import com.zekai.aidemo.service.SummarizerService;
 import com.zekai.aidemo.service.ToolsService;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
@@ -65,10 +66,11 @@ public class AiConfig {
     public Assistant assistant(
             ChatLanguageModel chatLanguageModel, //注入聊天对象模型
             StreamingChatLanguageModel streamingChatLanguageModel, //注入流式响应的模型
-            ToolsService toolsService //让Spring容器 注入toolsService过来
+            ToolsService toolsService, //让Spring容器 注入toolsService过来
+            SummarizerService summarizerService // @Service自动注入
     ){
-        // 创建基于数据库的聊天记忆提供者
-        ChatMemoryProvider chatMemoryProvider = new DatabaseChatMemoryProvider(chatHistoryService, 20);
+        // 创建基于数据库的聊天记忆提供者（集成摘要压缩）
+        ChatMemoryProvider chatMemoryProvider = new DatabaseChatMemoryProvider(chatHistoryService, summarizerService, 20);
 
         //通过AiSerivce对象 来创建代理对象
         return  AiServices.builder(Assistant.class)

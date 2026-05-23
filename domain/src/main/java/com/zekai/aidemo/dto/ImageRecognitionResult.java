@@ -11,9 +11,9 @@ import java.util.List;
 @AllArgsConstructor
 public class ImageRecognitionResult {
 
-    private String speciesName;
-    private String speciesNameZh;
-    private Double confidence;
-    private List<String> candidates;
-    private String reason;
+    private String speciesName;// 识别的物种名称
+    private String speciesNameZh;// 识别的物种中文名称
+    private Double confidence;// 识别的置信度
+    private List<String> candidates;// 识别的候选结果
+    private String reason;// 识别失败的原因
 }
