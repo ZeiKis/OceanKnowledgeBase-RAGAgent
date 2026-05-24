@@ -1,0 +1,52 @@
+[
+  {
+    "question": "小丑鱼生活在什么环境中？",
+    "expectedKeywords": ["小丑鱼", "海葵", "珊瑚礁"],
+    "category": "栖息地"
+  },
+  {
+    "question": "蓝鲸的主要食物是什么？",
+    "expectedKeywords": ["蓝鲸", "磷虾"],
+    "category": "食性"
+  },
+  {
+    "question": "海马是怎么繁殖后代的？",
+    "expectedKeywords": ["海马", "育儿袋", "雄性"],
+    "category": "繁殖"
+  },
+  {
+    "question": "海龟的寿命一般有多长？",
+    "expectedKeywords": ["海龟", "寿命"],
+    "category": "特征"
+  },
+  {
+    "question": "鲨鱼有多少颗牙齿？",
+    "expectedKeywords": ["鲨鱼", "牙齿"],
+    "category": "特征"
+  },
+  {
+    "question": "水母的身体由什么构成？",
+    "expectedKeywords": ["水母", "伞状", "触手"],
+    "category": "形态"
+  },
+  {
+    "question": "海豚用什么方式呼吸？",
+    "expectedKeywords": ["海豚", "呼吸", "肺"],
+    "category": "行为"
+  },
+  {
+    "question": "珊瑚是动物还是植物？",
+    "expectedKeywords": ["珊瑚", "动物", "珊瑚虫"],
+    "category": "分类"
+  },
+  {
+    "question": "章鱼有几个心脏？",
+    "expectedKeywords": ["章鱼", "心脏"],
+    "category": "特征"
+  },
+  {
+    "question": "虎鲸为什么被称为杀人鲸？",
+    "expectedKeywords": ["虎鲸", "杀人鲸", "捕食"],
+    "category": "行为"
+  }
+]
