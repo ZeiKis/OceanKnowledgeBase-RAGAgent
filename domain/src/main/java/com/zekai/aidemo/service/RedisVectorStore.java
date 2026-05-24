@@ -197,10 +197,11 @@ public class RedisVectorStore {
             scores.add(new VectorScore(vector, similarity));
         }
 
-        // 排序并取 topK
+        // 排序并取 topK，同时把分数写入 DocumentVector
         return scores.stream()
                 .sorted((a, b) -> Double.compare(b.score, a.score))
                 .limit(topK)
+                .peek(vs -> vs.vector.setScore(vs.score))
                 .map(vs -> vs.vector)
                 .collect(Collectors.toList());
     }

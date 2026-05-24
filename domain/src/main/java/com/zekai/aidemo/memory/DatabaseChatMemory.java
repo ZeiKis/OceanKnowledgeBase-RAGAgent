@@ -8,6 +8,7 @@ import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.memory.ChatMemory;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
  * 基于数据库的聊天记忆实现，带智能摘要压缩机制。
  * 当消息数超过阈值时，自动将旧消息压缩为摘要，以 SystemMessage 形式保留上下文。
  */
+@Slf4j
 public class DatabaseChatMemory implements ChatMemory {
 
     private static final int SUMMARIZE_THRESHOLD = 25;
@@ -51,7 +53,7 @@ public class DatabaseChatMemory implements ChatMemory {
 
             maybeSummarize(userId);
         } catch (Exception e) {
-            System.err.println("保存消息失败: " + e.getMessage());
+            log.error("保存消息失败: {}", e.getMessage(), e);
         }
     }
 
@@ -66,7 +68,7 @@ public class DatabaseChatMemory implements ChatMemory {
                     .map(this::convertToChatMessage)
                     .collect(Collectors.toList());
         } catch (Exception e) {
-            System.err.println("获取消息失败: " + e.getMessage());
+            log.error("获取消息失败: {}", e.getMessage(), e);
             return new ArrayList<>();
         }
     }
@@ -77,7 +79,7 @@ public class DatabaseChatMemory implements ChatMemory {
             Integer userId = (Integer) memoryId;
             chatHistoryService.clearUserMessages(userId);
         } catch (Exception e) {
-            System.err.println("清空消息失败: " + e.getMessage());
+            log.error("清空消息失败: {}", e.getMessage(), e);
         }
     }
 
@@ -126,10 +128,10 @@ public class DatabaseChatMemory implements ChatMemory {
             summaryRow.setTokensUsed(0);
             chatHistoryService.save(summaryRow);
 
-            System.out.println("对话摘要完成: userId=" + userId
-                    + ", 压缩 " + toSummarize.size() + " 条 → 1 条摘要，保留最近 " + toKeep.size() + " 条");
+            log.info("对话摘要完成: userId={}, 压缩 {} 条 → 1 条摘要，保留最近 {} 条",
+                    userId, toSummarize.size(), toKeep.size());
         } catch (Exception e) {
-            System.err.println("对话摘要失败 (userId=" + userId + "): " + e.getMessage());
+            log.error("对话摘要失败 (userId={}): {}", userId, e.getMessage(), e);
             e.printStackTrace();
         }
     }

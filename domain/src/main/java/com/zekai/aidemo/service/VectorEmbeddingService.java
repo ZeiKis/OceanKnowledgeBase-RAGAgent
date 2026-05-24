@@ -5,6 +5,7 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+@Slf4j
 @Service
 public class VectorEmbeddingService {
 
@@ -37,12 +39,12 @@ public class VectorEmbeddingService {
         // 限制最大块数
         int maxChunks = 500;
         if (totalChunks > maxChunks) {
-            System.err.println("警告：文本块过多(" + totalChunks + ")，限制为 " + maxChunks);
+            log.warn("警告：文本块过多(" + totalChunks + ")，限制为 " + maxChunks);
             chunks = chunks.subList(0, maxChunks);
             totalChunks = maxChunks;
         }
 
-        System.out.println("开始处理 " + totalChunks + " 个文本块");
+        log.info("开始处理 " + totalChunks + " 个文本块");
 
         // 2. 分批处理
         int batchSize = 5; // 每批处理5个块
@@ -89,11 +91,11 @@ public class VectorEmbeddingService {
 
                     int current = processedCount.incrementAndGet();
                     if (current % 10 == 0) {
-                        System.out.println("进度: " + current + "/" + totalChunks);
+                        log.info("进度: " + current + "/" + totalChunks);
                     }
 
                 } catch (Exception e) {
-                    System.err.println("处理第 " + (chunkIndex + 1) + " 块失败: " + e.getMessage());
+                    log.warn("处理第 " + (chunkIndex + 1) + " 块失败: " + e.getMessage());
                 }
             }
 
@@ -114,7 +116,7 @@ public class VectorEmbeddingService {
         meta.put("createdAt", LocalDateTime.now().toString());
         redisVectorStore.storeDocumentMeta(documentId, meta);
 
-        System.out.println("文档处理完成，共生成 " + vectors.size() + " 个向量");
+        log.info("文档处理完成，共生成 " + vectors.size() + " 个向量");
         return vectors;
     }
 
@@ -123,11 +125,11 @@ public class VectorEmbeddingService {
      */
     public void deleteDocumentVectors(String documentId) {
         try {
-            System.out.println("开始删除文档 " + documentId + " 的向量");
+            log.info("开始删除文档 " + documentId + " 的向量");
             redisVectorStore.deleteDocumentVectors(documentId);
-            System.out.println("文档 " + documentId + " 的向量已删除");
+            log.info("文档 " + documentId + " 的向量已删除");
         } catch (Exception e) {
-            System.err.println("删除文档向量失败: " + e.getMessage());
+            log.warn("删除文档向量失败: " + e.getMessage());
             e.printStackTrace();
             throw new RuntimeException("删除文档向量失败: " + e.getMessage(), e);
         }
@@ -174,10 +176,9 @@ public class VectorEmbeddingService {
             // 2. 使用 Redis 搜索相似向量
             results = redisVectorStore.searchSimilarVectors(queryVector, topK);
 
-            System.out.println("找到 " + results.size() + " 条相关结果");
 
         } catch (Exception e) {
-            System.err.println("搜索失败: " + e.getMessage());
+            log.warn("搜索失败: " + e.getMessage());
             e.printStackTrace();
         }
 

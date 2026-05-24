@@ -2,7 +2,9 @@ package com.zekai.aidemo.service;
 
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class SummarizerService {
 
@@ -32,7 +34,7 @@ public class SummarizerService {
         try {
             return chatLanguageModel.chat(prompt);
         } catch (Exception e) {
-            System.err.println("对话摘要生成失败: " + e.getMessage());
+            log.error("对话摘要生成失败: " + e.getMessage());
             return "";
         }
     }

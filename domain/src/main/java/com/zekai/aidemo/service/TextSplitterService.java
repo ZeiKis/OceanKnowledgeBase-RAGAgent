@@ -1,10 +1,12 @@
 package com.zekai.aidemo.service;
 
 import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 public class TextSplitterService {
 
@@ -31,7 +33,7 @@ public class TextSplitterService {
         while (start < text.length() && chunkCount < maxChunks) {
             // 检测死循环：如果start没有前进，强制退出
             if (start == lastStart) {
-                System.err.println("警告：检测到死循环，强制退出。当前位置: " + start);
+                log.warn("警告：检测到死循环，强制退出。当前位置: " + start);
                 break;
             }
             lastStart = start;
@@ -66,7 +68,7 @@ public class TextSplitterService {
             }
         }
 
-        System.out.println("文本分割完成，共 " + chunks.size() + " 个块");
+        log.info("文本分割完成，共 " + chunks.size() + " 个块");
         return chunks;
     }
 

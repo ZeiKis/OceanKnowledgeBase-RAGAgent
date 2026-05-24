@@ -6,9 +6,11 @@ import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
+@Slf4j
 @Service //加上这个注解 才会被注入到Spring容器中
 public class ToolsService {
 
@@ -45,7 +47,7 @@ public class ToolsService {
     //@Tool这个注解 就是用来设置触发 让ai调用我们这个业务方法的关键词
     @Tool("根据海洋生物的名称查询详细信息")
     public String searchMessage(@P("海洋生物的名称，例如：小丑鱼、蓝鲸、海豚") String name) {
-        System.out.println("AI捕获到的关键词: " + name);
+        log.info("AI捕获到的关键词: " + name);
         
         try {
             // 1. 调用向量搜索服务，查找最相关的3个片段
@@ -66,11 +68,11 @@ public class ToolsService {
                 sb.append(vector.getContent()).append("\n\n");
             }
 
-            System.out.println("成功从本地知识库检索到 " + results.size() + "条相关信息");
+            log.info("成功从本地知识库检索到 " + results.size() + "条相关信息");
             return sb.toString();
 
         } catch (Exception e) {
-            System.err.println("检索本地知识库失败: " + e.getMessage());
+            log.error("检索本地知识库失败: " + e.getMessage());
             return "检索本地知识库时发生错误，请稍后重试。";
         }
     }

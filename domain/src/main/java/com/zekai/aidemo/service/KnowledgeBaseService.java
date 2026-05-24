@@ -9,10 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, KnowledgeDocument> {
 
@@ -39,8 +41,8 @@ public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, K
         document.setCreatedAt(LocalDateTime.now());
 
         boolean saved = save(document);
-        System.out.println("保存结果: " + saved);
-        System.out.println("文档ID: " + document.getId());
+        log.info("保存结果: " + saved);
+        log.info("文档ID: " + document.getId());
 
         if (!saved || document.getId() == null) {
             throw new RuntimeException("保存文档记录失败");
@@ -49,7 +51,7 @@ public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, K
         try {
             // 2. 解析文档内容
             String content = documentParserService.parseDocument(file);
-            System.out.println("解析内容长度: " + content.length());
+            log.info("解析内容长度: " + content.length());
 
             // 3. 生成向量并存储
             List<DocumentVector> vectors = vectorEmbeddingService.processDocument(
@@ -66,12 +68,12 @@ public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, K
                     1,
                     LocalDateTime.now()
             );
-            System.out.println("自定义更新结果: " + updated);
+            log.info("自定义更新结果: " + updated);
 
             if (updated > 0) {
                 // 返回更新后的文档
                 KnowledgeDocument result = getById(document.getId());
-                System.out.println("最终文档状态: " + result.getStatus());
+                log.info("最终文档状态: " + result.getStatus());
                 return result;
             } else {
                 throw new RuntimeException("更新文档状态失败");
@@ -79,7 +81,7 @@ public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, K
 
         } catch (Exception e) {
             // 处理失败
-            System.err.println("处理失败: " + e.getMessage());
+            log.error("处理失败: " + e.getMessage());
             e.printStackTrace();
 
             // 使用自定义更新设置失败状态
@@ -101,7 +103,7 @@ public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, K
         LambdaQueryWrapper<KnowledgeDocument> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(KnowledgeDocument::getCreatedAt);
         List<KnowledgeDocument> list = list(wrapper);
-        System.out.println("查询到 " + list.size() + " 条文档记录");
+        log.info("查询到 " + list.size() + " 条文档记录");
         return list;
     }
 
@@ -126,7 +128,7 @@ public class KnowledgeBaseService extends ServiceImpl<KnowledgeDocumentMapper, K
             // 删除记录
             return removeById(id);
         } catch (Exception e) {
-            System.err.println("删除文档失败: " + e.getMessage());
+            log.error("删除文档失败: " + e.getMessage());
             e.printStackTrace();
             return removeById(id);
         }

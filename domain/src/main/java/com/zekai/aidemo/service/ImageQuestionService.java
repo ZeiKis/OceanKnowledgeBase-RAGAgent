@@ -6,11 +6,13 @@ import com.zekai.aidemo.dto.ImageRecognitionResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class ImageQuestionService {
 
@@ -95,7 +97,7 @@ public class ImageQuestionService {
 
             return knowledgeToolAssistant.compose(prompt);
         } catch (Exception e) {
-            System.err.println("LLM工具整合失败: " + e.getMessage());
+            log.error("LLM工具整合失败: " + e.getMessage());
             return "";
         }
     }
