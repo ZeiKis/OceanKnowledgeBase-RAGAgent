@@ -18,6 +18,8 @@ public class AuthResponse {
     private String account;
     
     private String token;
-    
+
+    private Integer role;
+
     private String message;
 }

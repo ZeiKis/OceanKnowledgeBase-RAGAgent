@@ -5,6 +5,7 @@ import com.zekai.aidemo.dto.AuthResponse;
 import com.zekai.aidemo.dto.LoginRequest;
 import com.zekai.aidemo.dto.RegisterRequest;
 import com.zekai.aidemo.entity.User;
+import com.zekai.aidemo.enums.UserRole;
 import com.zekai.aidemo.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -44,6 +45,7 @@ public class AuthService {
                 .userId(user.getUserId())
                 .username(user.getUsername())
                 .account(user.getAccount())
+                .role(user.getRole())
                 .token(token)
                 .message("登录成功")
                 .build();
@@ -69,7 +71,8 @@ public class AuthService {
         user.setAccount(request.getAccount());
         // 使用 BCrypt 加密密码
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        
+        user.setRole(UserRole.USER.getCode());
+
         userMapper.insert(user);
         
         // 生成 token
@@ -79,6 +82,7 @@ public class AuthService {
                 .userId(user.getUserId())
                 .username(user.getUsername())
                 .account(user.getAccount())
+                .role(user.getRole())
                 .token(token)
                 .message("注册成功")
                 .build();

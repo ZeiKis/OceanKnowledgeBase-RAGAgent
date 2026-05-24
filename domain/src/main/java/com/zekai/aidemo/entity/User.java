@@ -17,4 +17,6 @@ public class User {
     
     private String password;
 
+    private Integer role;
+
 }
