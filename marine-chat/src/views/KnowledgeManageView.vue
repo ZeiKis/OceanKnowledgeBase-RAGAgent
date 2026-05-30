@@ -172,7 +172,7 @@
             </div>
           </el-tab-pane>
 
-          <el-tab-pane lazy>
+          <el-tab-pane v-if="isAdmin" lazy>
             <template #label>
               <span class="tab-label">🔍 RAG召回测评</span>
             </template>
@@ -363,7 +363,11 @@
   import { Close } from "@element-plus/icons-vue";
   import api from "@/api/knowledge";
   import evalApi from "@/api/evaluation";
+  import { useAuthStore } from "@/stores/auth";
   import Sidebar from "@/components/Sidebar.vue";
+
+  const authStore = useAuthStore();
+  const isAdmin = computed(() => authStore.user?.role === 1);
 
   const activeTab = ref("docs");
   const loading = ref(false);
